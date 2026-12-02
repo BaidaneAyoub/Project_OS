@@ -104,3 +104,4 @@ Ce projet consiste à concevoir, déployer et valider une **plateforme centralis
 - [ ] Prometheus collecte les métriques (nœuds + conteneurs) et déclenche les alertes de test.
 - [ ] Coroot affiche la cartographie des services, la latence et les diagnostics de l'application.
 - [ ] Les procédures de sauvegarde et de restauration sont testées et documentées.
+# Project_OS
