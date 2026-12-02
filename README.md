@@ -68,9 +68,7 @@ Ce projet consiste à concevoir, déployer et valider une **plateforme centralis
 ├── 04-monitoring-coroot/   # Membre 4 : Prometheus, exporters, alertes, Coroot & agents eBPF
 ├── docs/                   # Schémas d'architecture, captures de tests, rapport final
 ├── .env.example            # Modèle des variables d'environnement (sans secrets)
-├── .gitignore              # Exclusions (secrets, VMs, clés privées)
-├── guide-projet-bdia-2026.html  # Guide interactif de l'équipe (Darija)
-└── projet BDIA 2026.pdf    # Cahier des charges officiel
+└── .gitignore              # Exclusions (secrets, VMs, clés privées)
 ```
 
 ---
