@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guide Projet BDIA 2026 — Docker Swarm • Harbor • GlusterFS • Prometheus • Coroot</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273449;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --accent: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --purple: #a78bfa;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0c4a6e 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 2.5rem 1.5rem;
+      text-align: center;
+    }
+    header .badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--primary);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 0.25rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.8rem;
+    }
+    header h1 {
+      font-size: clamp(1.6rem, 3.2vw, 2.4rem);
+      margin-bottom: 0.5rem;
+    }
+    header p {
+      color: var(--muted);
+      max-width: 780px;
+      margin: 0 auto;
+    }
+    nav.tabs {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      gap: 0.5rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      padding: 0.75rem 1rem;
+    }
+    nav.tabs a {
+      color: var(--muted);
+      text-decoration: none;
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+    nav.tabs a:hover {
+      color: var(--text);
+      background: var(--surface);
+    }
+    main {
+      max-width: 1120px;
+      margin: 2rem auto;
+      padding: 0 1.25rem 4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2.5rem;
+    }
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.75rem;
+    }
+    section h2 {
+      font-size: 1.45rem;
+      color: var(--primary);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.6rem;
+    }
+    h3 {
+      font-size: 1.12rem;
+      margin: 1.15rem 0 0.5rem;
+      color: #e2e8f0;
+    }
+    p, li { color: #cbd5e1; }
+    ul, ol { padding-left: 1.35rem; margin-bottom: 0.75rem; }
+    li { margin-bottom: 0.35rem; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .grid-5 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 0.9rem;
+      margin-top: 1rem;
+    }
+    .card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.1rem;
+    }
+    .card h4 {
+      color: var(--primary);
+      margin-bottom: 0.4rem;
+      font-size: 1rem;
+    }
+    .callout {
+      border-left: 4px solid var(--primary);
+      background: rgba(56, 189, 248, 0.08);
+      padding: 0.9rem 1.1rem;
+      border-radius: 0 8px 8px 0;
+      margin: 1rem 0;
+    }
+    .callout.warn {
+      border-left-color: var(--warn);
+      background: rgba(245, 158, 11, 0.09);
+    }
+    .callout.success {
+      border-left-color: var(--accent);
+      background: rgba(34, 197, 94, 0.09);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+      font-size: 0.93rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.65rem 0.8rem;
+      text-align: left;
+    }
+    th {
+      background: #0f172a;
+      color: var(--primary);
+      font-weight: 600;
+    }
+    tr:nth-child(even) td { background: rgba(15, 23, 42, 0.35); }
+    pre {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+      overflow-x: auto;
+      font-family: 'Cascadia Code', Consolas, monospace;
+      font-size: 0.86rem;
+      color: #e2e8f0;
+      margin: 0.75rem 0;
+    }
+    code {
+      font-family: 'Cascadia Code', Consolas, monospace;
+      background: rgba(15, 23, 42, 0.8);
+      padding: 0.12rem 0.38rem;
+      border-radius: 4px;
+      font-size: 0.88em;
+      color: #7dd3fc;
+    }
+    .role-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin-top: 1rem;
+    }
+    .role-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px dashed var(--border);
+    }
+    .role-header h3 { margin: 0; color: #fff; }
+    .pill {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(167, 139, 250, 0.16);
+      color: var(--purple);
+      border: 1px solid rgba(167, 139, 250, 0.35);
+    }
+    .pill.green {
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--accent);
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+    .pill.amber {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--warn);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+    .checklist {
+      list-style: none;
+      padding-left: 0;
+    }
+    .checklist li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 0.65rem 0.9rem;
+      border-radius: 8px;
+      margin-bottom: 0.5rem;
+      cursor: pointer;
+    }
+    .checklist input[type="checkbox"] {
+      margin-top: 0.28rem;
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .checklist li.done span {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+      padding-bottom: 2rem;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="badge">ENSA Tétouan • Projet BDIA 2026</div>
+  <h1>Plateforme de Conteneurisation &amp; d'Observabilité</h1>
+  <p>Guide kammel b Darija l-équipe dyal 4 drari: Architecture, Windows vs Linux VMs, GitHub, Taqsim l-khedma, w Kifach kol wahd y-vérifi partie dyalo.</p>
+</header>
+
+<nav class="tabs">
+  <a href="#overview">1. L-Fikra &amp; 5 Composants</a>
+  <a href="#windows-vs-linux">2. Windows vs Linux VMs</a>
+  <a href="#day0">3. Checklist Day 0 &amp; GitHub</a>
+  <a href="#roles">4. Taqsim 3la 4 + Tests</a>
+  <a href="#workflow">5. Workflow &amp; Recette</a>
+</nav>
+
+<main>
+
+  <!-- SECTION 1 -->
+  <section id="overview">
+    <h2>1. L-Fikra l-3amma dyal l-Projet</h2>
+    <p>
+      L-hadaf dyal l-projet howa t-bniw <strong>mini-cloud privé</strong> kammel l-hébergement dyal les applications conteneurisées,
+      w t-jarrboh b <strong>cas pratique concret</strong>: t-khtaro wla t-sawbo <strong>Application Web</strong>, t-conteneurisiwha,
+      t-pushiwha l registre privé, t-déployiwha 3la cluster, t-haffdo 3la données dyalha, w t-raqboha.
+    </p>
+
+    <div class="grid-5">
+      <div class="card">
+        <h4>🐳 Docker Swarm</h4>
+        <p><strong>Orchestration</strong><br>4 nœuds: 2 Managers (contrôle) + 2 Workers (exécution dyal l-app).</p>
+      </div>
+      <div class="card">
+        <h4>📦 Harbor</h4>
+        <p><strong>Registre Privé (TLS)</strong><br>Stockage sécurisé dyal les images Docker, users/RBAC, scan Trivy, rétention.</p>
+      </div>
+      <div class="card">
+        <h4>💾 GlusterFS</h4>
+        <p><strong>Stockage Distribué</strong><br>Volumes partagés w m-répliqués bin les nœuds bach les données ma y-di3och.</p>
+      </div>
+      <div class="card">
+        <h4>📊 Prometheus</h4>
+        <p><strong>Supervision &amp; Alertes</strong><br>Collecte métriques (CPU, RAM, disque, conteneurs) via Exporters + Alertes.</p>
+      </div>
+      <div class="card">
+        <h4>🔍 Coroot</h4>
+        <p><strong>Observabilité (eBPF)</strong><br>Service map, dépendances bin services, latence, erreurs, diagnostic.</p>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>Cycle de fonctionnement global:</strong><br>
+      Code App Web ➔ Build Image ➔ <strong>Push l Harbor (HTTPS)</strong> ➔ <strong>Deploy f Docker Swarm (Workers)</strong> ➔ Données stockées f <strong>GlusterFS</strong> ➔ <strong>Prometheus &amp; Coroot</strong> kay-raqbo kolchi.
+    </div>
+  </section>
+
+  <!-- SECTION 2 -->
+  <section id="windows-vs-linux">
+    <h2>2. Wach n-khdmo b Windows (WSL2) wla Linux VMs?</h2>
+    <p>Ghadi t-khdmo b <strong>jouj, kol wahd f blassto</strong>:</p>
+
+    <div class="grid-2">
+      <div class="card">
+        <h4>💻 F Windows (VS Code + Docker Desktop WSL2)</h4>
+        <ul>
+          <li>Kat-katbo l-code dyal l-App Web, <code>Dockerfile</code>, <code>docker-stack.yml</code>, <code>prometheus.yml</code>, w les scripts <code>.sh</code>.</li>
+          <li>Kat-testiw l-App Web w Prometheus/Coroot <strong>localement</strong> b <code>docker compose</code> qbel ma t-pushiw.</li>
+          <li>Kat-pushiw kolchi l <strong>GitHub</strong>.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>🖥️ F VMware / VirtualBox (Serveurs Ubuntu)</h4>
+        <ul>
+          <li>Docker Desktop (WSL2) kay-3ti ghir <strong>nœud wahd</strong>, ma yqderch y-dir cluster 4 nœuds + GlusterFS + tests de panne.</li>
+          <li>Kat-créyiw <strong>Ubuntu Server VMs</strong> (bla interface graphique) f VirtualBox wla VMware.</li>
+          <li>Kat-dkhlo men Windows PowerShell b <code>ssh</code>, kat-diro <code>git pull</code>, w kat-déployiw!</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout warn">
+      <strong>Tip 3la wed RAM (12 GB Total):</strong><br>
+      4 Swarm VMs (2 GB l-wahd = 8 GB) + 1 Harbor VM (4 GB) = ~12 GB RAM.<br>
+      • Ila wahd fikom 3endo PC fih 16+ GB RAM: yqder y-hezz les 5 VMs kamlin.<br>
+      • Ila kolchi 3endo 8 GB RAM: khdmo b réseau <strong>Bridged Adapter</strong> f nafs l-Wi-Fi/Routeur w farqo les VMs binatkom (ex: PC1: manager01+worker01, PC2: manager02+worker02, PC3: harbor, PC4: SSH/monitoring).
+    </div>
+  </section>
+
+  <!-- SECTION 3 -->
+  <section id="day0">
+    <h2>3. Checklist Day 0 (Qbel ma T-bdaw) &amp; GitHub</h2>
+
+    <h3>A. Outils li khass y-kouno 3endkom kamlin f Windows:</h3>
+    <ul>
+      <li><strong>Git</strong> + compte GitHub (collaborateurs f nafs l-repo).</li>
+      <li><strong>VS Code</strong> + extensions: <code>Docker</code>, <code>YAML</code>, <code>Remote - SSH</code>.</li>
+      <li><strong>Docker Desktop</strong> (WSL2 engine).</li>
+      <li><strong>VirtualBox</strong> wla <strong>VMware Workstation</strong> (nafs l-hypervisor) + nafs ISO <strong>Ubuntu Server 22.04 LTS</strong> (wla 24.04 LTS — kernel récent darouri l Coroot eBPF).</li>
+    </ul>
+
+    <h3>B. Packages li khass y-t-installaw f les VMs Ubuntu:</h3>
+    <pre>sudo apt update &amp;&amp; sudo apt install -y curl wget git vim jq net-tools ca-certificates gnupg chrony
+# + Docker Engine &amp; docker-compose-plugin (nafs l-version 3la kolchi)
+# + glusterfs-server / glusterfs-client (3la les nœuds Swarm/Stockage)</pre>
+
+    <h3>C. Plan Réseau &amp; IPs (Exemple — t-tafqo 3lih nhár l-owel):</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Hostname</th>
+          <th>Rôle</th>
+          <th>RAM</th>
+          <th>Disque</th>
+          <th>IP (Exemple)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>manager01</code></td><td>Swarm Manager (Leader) + GlusterFS</td><td>2 GB</td><td>20 GB + 10 GB</td><td><code>192.168.56.11</code></td></tr>
+        <tr><td><code>manager02</code></td><td>Swarm Manager + GlusterFS</td><td>2 GB</td><td>20 GB + 10 GB</td><td><code>192.168.56.12</code></td></tr>
+        <tr><td><code>worker01</code></td><td>Swarm Worker + GlusterFS</td><td>2 GB</td><td>20 GB + 10 GB</td><td><code>192.168.56.13</code></td></tr>
+        <tr><td><code>worker02</code></td><td>Swarm Worker + GlusterFS</td><td>2 GB</td><td>20 GB + 10 GB</td><td><code>192.168.56.14</code></td></tr>
+        <tr><td><code>harbor</code></td><td>Registre Privé Harbor (TLS)</td><td>4 GB</td><td>30 GB</td><td><code>192.168.56.15</code></td></tr>
+      </tbody>
+    </table>
+
+    <h3>D. Structure dyal l-Repository GitHub &amp; Règles:</h3>
+    <pre>plateforme-swarm-observabilite/
+├── README.md                  # Architecture + IPs + guide rapide
+├── .gitignore                 # *.vdi, *.vmdk, *.iso, .env, *.key, *.pem
+├── .env.example               # Template variables (bla passwords réels)
+├── 01-infra-swarm/            # Membre 1: scripts setup VMs, Swarm, réseau
+├── 02-glusterfs-backup/       # Membre 2: scripts GlusterFS, backup.sh, restore.sh
+├── 03-harbor-app/             # Membre 3: harbor config/TLS + code App + Dockerfile + stack
+├── 04-monitoring-coroot/      # Membre 4: prometheus.yml, alert_rules.yml, Coroot stack
+└── docs/                      # Schémas, captures d'écran, rapport final</pre>
+    <p><strong>Branches:</strong> Kol wahd y-khdem f branch dyalo (<code>feature/infra-swarm</code>, <code>feature/glusterfs-backup</code>, <code>feature/harbor-app</code>, <code>feature/prometheus-coroot</code>) w y-dir Pull Request l <code>main</code> melli y-testi.</p>
+  </section>
+
+  <!-- SECTION 4 -->
+  <section id="roles">
+    <h2>4. Taqsim l-Khedma 3la 4 + Kifach Kol Wahd Y-vérifi Partie Dyalo</h2>
+
+    <div class="role-card">
+      <div class="role-header">
+        <h3>👤 Membre 1 : Infra, Réseau &amp; Cluster Docker Swarm</h3>
+        <span class="pill amber">Kay-bda l-owel (Jours 1–2)</span>
+      </div>
+      <p><strong>Chno ghadi y-dir:</strong></p>
+      <ul>
+        <li>Création dyal les 4 VMs Ubuntu, IPs fixes, <code>/etc/hosts</code>, <code>chrony</code> (NTP), firewall (ports <code>2377/tcp</code>, <code>7946/tcp+udp</code>, <code>4789/udp</code>).</li>
+        <li>Installation Docker Engine 3la les 4 VMs + <code>docker swarm init</code> + <code>join</code> (2 Managers, 2 Workers) + réseau <code>overlay</code>.</li>
+        <li>Schémas d'architecture + Tests de tolérance aux pannes.</li>
+      </ul>
+      <p><strong>Kifach y-te2akked khdama (Tests):</strong></p>
+      <pre>docker node ls                  # Khass y-bano 4 nœuds Ready (2 Managers, 2 Workers)
+chronyc tracking                # L-waqt m-synchronisi bin les 4 VMs
+docker service create --replicas 2 --name test-nginx nginx
+docker service ps test-nginx    # Khass y-tbano m-farqin 3la worker01 w worker02
+# Test Panne: Tfi worker01 -> chof wach Swarm 3awd lanca l-conteneur f worker02</pre>
+    </div>
+
+    <div class="role-card">
+      <div class="role-header">
+        <h3>👤 Membre 2 : Stockage Distribué (GlusterFS) &amp; Backup / Restore</h3>
+        <span class="pill green">En parallèle (scripts) + Intégration</span>
+      </div>
+      <p><strong>Chno ghadi y-dir:</strong></p>
+      <ul>
+        <li>Préparation disque/partition GlusterFS, installation <code>glusterfs-server</code> &amp; <code>glusterfs-client</code>.</li>
+        <li>Création volume répliqué (<code>replica 2</code> wla <code>3</code>) + montage auto (<code>/etc/fstab</code>) f <code>/mnt/glusterfs</code> 3la les Workers.</li>
+        <li>Scripts &amp; procédures <strong>Backup</strong> (DB dump + données GlusterFS + config Harbor) w <strong>Restauration</strong>.</li>
+      </ul>
+      <p><strong>Kifach y-te2akked khdama (Tests):</strong></p>
+      <pre>sudo gluster peer status        # Peers Connected
+sudo gluster volume info        # Volume Started (Replica)
+# Test Réplication:
+echo "salam" &gt; /mnt/glusterfs/test.txt   # (f worker01)
+cat /mnt/glusterfs/test.txt              # (f worker02 -> khass y-ban "salam")
+# Test Panne Stockage: Tfi wahd nœud -> t2akked baqi qader t-qra w t-kteb
+# Test Backup/Restore: Run backup.sh -> mseh test.txt -> run restore.sh -> rja3!</pre>
+    </div>
+
+    <div class="role-card">
+      <div class="role-header">
+        <h3>👤 Membre 3 : Registre Privé (Harbor) &amp; Application Web</h3>
+        <span class="pill green">100% En parallèle men Day 1</span>
+      </div>
+      <p><strong>Chno ghadi y-dir:</strong></p>
+      <ul>
+        <li><strong>Harbor (VM dédiée):</strong> Installation Harbor, certificat <strong>TLS</strong> (CA + cert <code>harbor.local</code>), distribution dyal <code>ca.crt</code> l les 4 nœuds Swarm (<code>/etc/docker/certs.d/harbor.local/ca.crt</code>), projets/users, scan <strong>Trivy</strong>, politiques de rétention.</li>
+        <li><strong>App Web:</strong> App multi-services (Frontend + Backend API + Base de données), <code>Dockerfile</code>, <code>docker-compose.yml</code> (local), <code>docker-stack.yml</code> (Swarm + volume GlusterFS).</li>
+      </ul>
+      <p><strong>Kifach y-te2akked khdama (Tests):</strong></p>
+      <pre># 1. Test Local (Windows WSL2):
+docker compose up --build       # Testi f http://localhost + restart bach t-vérifi DB
+# 2. Test Harbor &amp; TLS (men manager01 / workers):
+docker login harbor.local
+docker push harbor.local/projet/app:v1
+# Vérifi f Harbor UI (https://harbor.local) anna Trivy dar scan des vulnérabilités
+docker pull harbor.local/projet/app:v1   # Khass y-khdem bla erreur TLS</pre>
+    </div>
+
+    <div class="role-card">
+      <div class="role-header">
+        <h3>👤 Membre 4 : Supervision &amp; Observabilité (Prometheus + Coroot)</h3>
+        <span class="pill green">100% En parallèle men Day 1</span>
+      </div>
+      <p><strong>Chno ghadi y-dir:</strong></p>
+      <ul>
+        <li><strong>Prometheus:</strong> <code>prometheus.yml</code> + <code>alert_rules.yml</code> (CPU, RAM, Disque, Nœud Down), déploiement Prometheus + <code>node-exporter</code> + <code>cAdvisor</code> (mode global 3la les 4 nœuds).</li>
+        <li><strong>Coroot:</strong> Déploiement Coroot server + <code>coroot-node-agent</code> (mode global privilégié eBPF 3la les 4 nœuds).</li>
+      </ul>
+      <p><strong>Kifach y-te2akked khdama (Tests):</strong></p>
+      <pre># 1. Validation syntaxe en local:
+promtool check config prometheus.yml
+# 2. Prometheus UI (http://&lt;IP&gt;:9090/targets):
+#    Kolchi les targets (node-exporter, cadvisor, app) khass y-kouno UP.
+# 3. Test Alerte: Dir charge CPU (stress) wla tfi conteneur -> Alerte t-ban FIRING.
+# 4. Coroot UI (http://&lt;IP&gt;:8080):
+#    4 nœuds baynin + Service Map kat-bayyen App &lt;-&gt; DB + latence &amp; erreurs.</pre>
+    </div>
+  </section>
+
+  <!-- SECTION 5 -->
+  <section id="workflow">
+    <h2>5. Workflow Step-by-Step &amp; Critères de Recette (PDF Section 8)</h2>
+
+    <h3>Ordre dyal l-khedma:</h3>
+    <ol>
+      <li><strong>Day 0 (Jma3a):</strong> T-tafqo 3la IPs, OS, App Web, w t-créyiw GitHub repo + branches.</li>
+      <li><strong>Jours 1–2 (En parallèle):</strong> M1 y-qad 4 VMs + Swarm; M2 y-testi GlusterFS + scripts; M3 y-qad Harbor + App Web f WSL2; M4 y-qad configs Prometheus + Coroot f WSL2.</li>
+      <li><strong>Jours 3–4 (Intégration):</strong> M2 y-installi GlusterFS 3la VMs dyal M1 ➔ M3 y-hot cert Harbor, y-pushi l-App, w y-déployi <code>docker stack deploy</code> ➔ M4 y-déployi Prometheus + Coroot agents 3la Swarm.</li>
+      <li><strong>Jour 5 (Recette &amp; Rapport):</strong> T-vérifiw had les 7 critères dyal l-PDF m3a ba3dkom w t-akhdo les captures d'écran:</li>
+    </ol>
+
+    <ul class="checklist" id="recette-list">
+      <li><input type="checkbox" /><span>1. Les 4 nœuds (2 Managers + 2 Workers) sont intégrés au cluster Swarm et leur état est vérifiable (<code>docker node ls</code>).</span></li>
+      <li><input type="checkbox" /><span>2. L'application web pilote est déployée et peut être mise à jour depuis Docker Swarm.</span></li>
+      <li><input type="checkbox" /><span>3. Les nœuds autorisés téléchargent (<code>pull</code>) les images depuis Harbor via connexion sécurisée (TLS/HTTPS).</span></li>
+      <li><input type="checkbox" /><span>4. Les volumes GlusterFS sont accessibles depuis les Workers et les tests de réplication / panne sont concluants.</span></li>
+      <li><input type="checkbox" /><span>5. Prometheus collecte les métriques attendues (nœuds + conteneurs) et déclenche les alertes de test.</span></li>
+      <li><input type="checkbox" /><span>6. Coroot affiche l'observabilité (Service Map, latence, erreurs) pour l'application web pilote.</span></li>
+      <li><input type="checkbox" /><span>7. Les procédures de sauvegarde et de restauration ont été testées et documentées (+ Rapport d'architecture &amp; tests).</span></li>
+    </ul>
+  </section>
+
+</main>
+
+<footer>
+  Guide généré pour l'équipe Projet BDIA 2026 — ENSA Tétouan • Cochez les cases de recette au fur et à mesure de votre avancement.
+</footer>
+
+<script>
+  document.querySelectorAll('#recette-list input[type="checkbox"]').forEach((cb, idx) => {
+    const key = 'bdia2026_recette_' + idx;
+    if (localStorage.getItem(key) === '1') {
+      cb.checked = true;
+      cb.parentElement.classList.add('done');
+    }
+    cb.addEventListener('change', () => {
+      cb.parentElement.classList.toggle('done', cb.checked);
+      localStorage.setItem(key, cb.checked ? '1' : '0');
+    });
+  });
+</script>
+
+</body>
+</html>

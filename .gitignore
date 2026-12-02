@@ -1,0 +1,44 @@
+# Environment & Secrets (NEVER commit real passwords or keys)
+.env
+.env.local
+.env.*.local
+secrets/
+*.key
+*.pem
+*.crt
+*.csr
+*.p12
+
+# Virtual Machines & Disk Images
+*.vdi
+*.vmdk
+*.vmem
+*.vmsd
+*.vmx
+*.ova
+*.ovf
+*.iso
+*.qcow2
+.vagrant/
+
+# Dependencies & Build Artifacts
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+dist/
+build/
+
+# Logs & Temporary Files
+*.log
+tmp/
+temp/
+
+# OS & IDE Files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
