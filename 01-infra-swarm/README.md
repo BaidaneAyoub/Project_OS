@@ -30,12 +30,7 @@ vagrant ssh worker02  -c "<COMMANDE_JOIN_WORKER>"
 vagrant ssh manager01 -c "docker node ls"
 vagrant ssh manager01 -c "chronyc tracking"
 ```
-Test de tolérance aux pannes :
-```powershell
-vagrant ssh manager01 -c "docker service create --name test-nginx --replicas 2 -p 8088:80 nginx:alpine"
-vagrant halt worker01
-vagrant ssh manager01 -c "docker service ps test-nginx"
-```
+Le schéma du réseau et des nœuds est dans [`docs/architecture.md`](../docs/architecture.md). Les résultats du test de tolérance à la panne d'un worker sont dans [`tests-failover.md`](tests-failover.md).
 
 ### 4. Suppression complète en fin de projet
 ```powershell
