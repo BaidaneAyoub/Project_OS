@@ -14,6 +14,8 @@ Cela crée automatiquement :
 - `worker01`  (`192.168.56.13`, 1 GB RAM, +10 GB disque GlusterFS)
 - `worker02`  (`192.168.56.14`, 1 GB RAM, +10 GB disque GlusterFS)
 
+Le modèle [`hosts`](hosts) est copié automatiquement vers `/etc/hosts` sur les quatre nœuds.
+
 ### 2. Initialiser le cluster Docker Swarm
 ```powershell
 vagrant ssh manager01 -c "bash /vagrant/scripts/init-swarm.sh"

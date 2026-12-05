@@ -4,14 +4,11 @@ set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 
 echo "[1/5] Configuring /etc/hosts..."
-cat << 'EOF' > /etc/hosts
-127.0.0.1 localhost
-192.168.56.11 manager01
-192.168.56.12 manager02
-192.168.56.13 worker01
-192.168.56.14 worker02
-192.168.56.15 harbor.local harbor
-EOF
+if [[ ! -r /vagrant/hosts ]]; then
+  echo "Hosts template /vagrant/hosts is missing or unreadable." >&2
+  exit 1
+fi
+install -m 0644 /vagrant/hosts /etc/hosts
 
 echo "[2/5] Installing base packages & chrony (NTP)..."
 apt-get update -qq

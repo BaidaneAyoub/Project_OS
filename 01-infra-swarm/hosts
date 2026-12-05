@@ -1,0 +1,6 @@
+127.0.0.1 localhost
+192.168.56.11 manager01
+192.168.56.12 manager02
+192.168.56.13 worker01
+192.168.56.14 worker02
+192.168.56.15 harbor.local harbor
