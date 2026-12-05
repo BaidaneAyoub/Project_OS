@@ -9,10 +9,10 @@ cd 01-infra-swarm
 vagrant up
 ```
 Cela crée automatiquement :
-- `manager01` (`192.168.56.11`, 2 GB RAM, +10 GB disque GlusterFS)
-- `manager02` (`192.168.56.12`, 2 GB RAM, +10 GB disque GlusterFS)
-- `worker01`  (`192.168.56.13`, 2 GB RAM, +10 GB disque GlusterFS)
-- `worker02`  (`192.168.56.14`, 2 GB RAM, +10 GB disque GlusterFS)
+- `manager01` (`192.168.56.11`, 1 GB RAM, +10 GB disque GlusterFS)
+- `manager02` (`192.168.56.12`, 1 GB RAM, +10 GB disque GlusterFS)
+- `worker01`  (`192.168.56.13`, 1 GB RAM, +10 GB disque GlusterFS)
+- `worker02`  (`192.168.56.14`, 1 GB RAM, +10 GB disque GlusterFS)
 
 ### 2. Initialiser le cluster Docker Swarm
 ```powershell

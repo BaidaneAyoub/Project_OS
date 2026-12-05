@@ -2,15 +2,16 @@
 # vi: set ft=ruby :
 
 NODES = [
-  { name: "manager01", ip: "192.168.56.11", mem: 2048, cpus: 2 },
-  { name: "manager02", ip: "192.168.56.12", mem: 2048, cpus: 2 },
-  { name: "worker01",  ip: "192.168.56.13", mem: 2048, cpus: 2 },
-  { name: "worker02",  ip: "192.168.56.14", mem: 2048, cpus: 2 }
+  { name: "manager01", ip: "192.168.56.11", mem: 1024, cpus: 2 },
+  { name: "manager02", ip: "192.168.56.12", mem: 1024, cpus: 2 },
+  { name: "worker01",  ip: "192.168.56.13", mem: 1024, cpus: 2 },
+  { name: "worker02",  ip: "192.168.56.14", mem: 1024, cpus: 2 }
 ]
 
 Vagrant.configure("2") do |config|
   config.vm.box = "bento/ubuntu-22.04"
   config.vm.box_check_update = false
+  config.vm.boot_timeout = 600
 
   NODES.each do |node|
     config.vm.define node[:name] do |vm|
@@ -22,12 +23,17 @@ Vagrant.configure("2") do |config|
         vb.memory = node[:mem]
         vb.cpus = node[:cpus]
 
+        # Ubuntu 22.04 can stall while loading essential drivers if the SATA disk
+        # is exposed as rotational; mark both disks as SSDs for VirtualBox.
+        boot_disk = "C:/BDIA-VMs/bdia2026-#{node[:name]}/ubuntu-22.04-amd64-disk001.vmdk"
+        vb.customize ["storageattach", :id, "--storagectl", "SATA Controller", "--port", 0, "--device", 0, "--type", "hdd", "--medium", boot_disk, "--nonrotational", "on"]
+
         # Attach a dedicated 10 GB virtual disk for GlusterFS inside C:\BDIA-VMs
         gluster_disk = "C:/BDIA-VMs/#{node[:name]}-gluster.vdi"
         unless File.exist?(gluster_disk)
           vb.customize ["createmedium", "disk", "--filename", gluster_disk, "--size", 10240]
         end
-        vb.customize ["storageattach", :id, "--storagectl", "SATA Controller", "--port", 1, "--device", 0, "--type", "hdd", "--medium", gluster_disk]
+        vb.customize ["storageattach", :id, "--storagectl", "SATA Controller", "--port", 1, "--device", 0, "--type", "hdd", "--medium", gluster_disk, "--nonrotational", "on"]
       end
 
       vm.vm.provision "shell", path: "scripts/setup-node.sh"
